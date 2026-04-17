@@ -20,9 +20,9 @@ position = Vector2(32, 32)
 script = ExtResource("1_5xo7t")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=122340695]
-offset_left = -216.0
+offset_left = -215.0
 offset_top = -233.0
-offset_right = 878.0
+offset_right = 879.0
 offset_bottom = 791.0
 texture = SubResource("NoiseTexture2D_s0nni")
 

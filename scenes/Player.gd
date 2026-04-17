@@ -7,6 +7,7 @@ extends CharacterBody2D
 
 var direction: Vector2 = Vector2.ZERO
 var light_node: PointLight2D
+var light_tween: Tween
 
 func _ready():
 	light_node = get_node("Light2D")
@@ -45,19 +46,20 @@ func handle_input():
 			light_node.visible = show_constant_light
 
 func create_ping_light():
-	var light = PointLight2D.new()
-	light.energy = light_energy
-	light.color = Color.WHITE
-	light.shadow_enabled = true
-	light.global_position = global_position
+	if not light_node:
+		return
 
-	get_parent().add_child(light)
+	# Kill any existing tween
+	if light_tween:
+		light_tween.kill()
 
-	var tween = light.create_tween()
-	tween.set_trans(Tween.TRANS_CUBIC)
-	tween.set_ease(Tween.EASE_OUT)
-	tween.tween_property(light, "energy", 0.0, light_fade_duration)
-	tween.tween_callback(light.queue_free)
+	light_node.energy = light_energy
+	light_node.visible = true
+
+	light_tween = light_node.create_tween()
+	light_tween.set_trans(Tween.TRANS_CUBIC)
+	light_tween.set_ease(Tween.EASE_OUT)
+	light_tween.tween_property(light_node, "energy", 0.0, light_fade_duration)
 
 func update_position(delta):
 	velocity = direction * movement_speed
