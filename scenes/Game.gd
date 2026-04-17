@@ -6,33 +6,16 @@ extends Node2D
 
 var tiles: Array[Vector2i] = []
 var tile_dict: Dictionary = {}  # For fast lookup
-var ripples: Array[Ripple] = []
+var pings: Array[Dictionary] = []  # Array of {id, emitters, visited}
+var next_ping_id: int = 0
+var visible_sound_tiles: Dictionary = {}  # pos -> {strength, created_time}
+var material_propagatability: Dictionary = {}  # pos -> 0.0-1.0
 
-class Ripple:
-	var origin: Vector2i
-	var current_radius: float
-	var max_radius: float
-	var expansion_speed: float
-	var color: Color
-	var start_time: float
-	var decay_duration: float
-
-	func _init(origin: Vector2i, max_radius: float, expansion_speed: float, color: Color, decay_duration: float):
-		self.origin = origin
-		self.current_radius = 0.0
-		self.max_radius = max_radius
-		self.expansion_speed = expansion_speed
-		self.color = color
-		self.start_time = Time.get_ticks_msec() / 1000.0
-		self.decay_duration = decay_duration
-
-	func is_active() -> bool:
-		var elapsed = (Time.get_ticks_msec() / 1000.0) - start_time
-		return elapsed < decay_duration
-
-	func get_alpha() -> float:
-		var elapsed = (Time.get_ticks_msec() / 1000.0) - start_time
-		return max(0.0, 1.0 - (elapsed / decay_duration))
+var propagation_interval: float = 0.05  # seconds between propagation ticks
+var decay_interval: float = 0.1  # seconds between decay ticks
+var decay_duration: float = 2.0  # seconds before tiles fade away
+var last_propagation_time: float = 0.0
+var last_decay_time: float = 0.0
 
 func _ready():
 	tile_size = maxi(1, roundi(get_viewport().get_visible_rect().size.x / tilemap_width))
@@ -46,6 +29,7 @@ func create_level():
 			var pos = Vector2i(x, y)
 			tiles.append(pos)
 			tile_dict[pos] = true
+			material_propagatability[pos] = 0.8  # Default propagatability
 
 	# Create simple layout: rooms and hallways
 	# Room 1: (5-15, 5-15) - left room
@@ -100,14 +84,15 @@ func create_player() -> Node2D:
 
 func trigger_ping(world_pos: Vector2):
 	var tile_pos = world_to_tile(world_pos)
-	var ripple = Ripple.new(
-		tile_pos,
-		20.0,  # max_radius in tiles
-		15.0,  # expansion_speed in tiles/sec
-		Color.CYAN,  # color
-		1.0    # decay_duration in seconds
-	)
-	ripples.append(ripple)
+	var ping_id = next_ping_id
+	next_ping_id += 1
+
+	pings.append({
+		"id": ping_id,
+		"emitters_by_depth": {0: [{"pos": tile_pos, "strength": 1.0}]},
+		"visited": {tile_pos: true},
+		"current_depth": 0
+	})
 
 func world_to_tile(world_pos: Vector2) -> Vector2i:
 	return Vector2i(world_pos / tile_size).clamp(Vector2i.ZERO, Vector2i(tilemap_width - 1, tilemap_height - 1))
@@ -116,58 +101,128 @@ func tile_to_world(tile_pos: Vector2i) -> Vector2:
 	return Vector2(tile_pos) * tile_size
 
 func _process(delta):
-	# Update ripples - remove inactive ones
-	var active_ripples: Array[Ripple] = []
-	for ripple in ripples:
-		if ripple.is_active():
-			active_ripples.append(ripple)
-	ripples = active_ripples
+	var current_time = Time.get_ticks_msec() / 1000.0
 
-	# Calculate tile visibility
-	var visible_tiles = calculate_visible_tiles()
+	# Propagate on interval
+	if current_time - last_propagation_time >= propagation_interval:
+		propagate_sound()
+		last_propagation_time = current_time
+
+	# Decay on interval
+	if current_time - last_decay_time >= decay_interval:
+		decay_sound()
+		last_decay_time = current_time
+
 	queue_redraw()
 
-	# Debug info
 	if Input.is_action_just_pressed("ui_cancel"):
 		get_tree().quit()
 
-func calculate_visible_tiles() -> Array[Vector2i]:
-	var visible: Array[Vector2i] = []
+func propagate_sound():
+	var active_pings: Array[Dictionary] = []
 
-	for ripple in ripples:
-		var elapsed = (Time.get_ticks_msec() / 1000.0) - ripple.start_time
-		ripple.current_radius = min(ripple.max_radius, elapsed * ripple.expansion_speed)
+	for ping in pings:
+		if ping["current_depth"] not in ping["emitters_by_depth"]:
+			continue
 
-		for tile_pos in tiles:
-			var distance = tile_pos.distance_to(ripple.origin)
-			if distance <= ripple.current_radius + 1.0:  # +1.0 for ripple width
-				if tile_pos not in visible:
-					visible.append(tile_pos)
+		var emitters_at_depth = ping["emitters_by_depth"][ping["current_depth"]]
+		if emitters_at_depth.is_empty():
+			continue
 
-	return visible
+		active_pings.append(ping)
+
+		# Process all emitters at this depth
+		for emitter in emitters_at_depth:
+			var pos = emitter["pos"]
+			var strength = emitter["strength"]
+
+			# Add to visible tiles (additive strength)
+			if pos in visible_sound_tiles:
+				visible_sound_tiles[pos]["strength"] += strength
+			else:
+				visible_sound_tiles[pos] = {
+					"strength": strength,
+					"created_time": Time.get_ticks_msec() / 1000.0
+				}
+
+			# Queue neighbors for next depth
+			if strength > 0.1:
+				var neighbors = get_neighbors(pos)
+
+				for neighbor_pos in neighbors:
+					if neighbor_pos not in ping["visited"]:
+						ping["visited"][neighbor_pos] = true
+						var propagatability = material_propagatability[neighbor_pos]
+						var offset = neighbor_pos - pos
+
+						# Determine if cardinal or diagonal
+						var is_diagonal = offset.x != 0 and offset.y != 0
+						var next_depth: int
+						var strength_multiplier: float
+
+						if is_diagonal:
+							next_depth = ping["current_depth"] + 2
+							strength_multiplier = 0.7
+						else:
+							next_depth = ping["current_depth"] + 1
+							strength_multiplier = 1.0
+
+						if next_depth not in ping["emitters_by_depth"]:
+							ping["emitters_by_depth"][next_depth] = []
+
+						var new_strength = strength * propagatability * strength_multiplier
+						ping["emitters_by_depth"][next_depth].append({"pos": neighbor_pos, "strength": new_strength})
+
+		# Advance to next depth
+		ping["current_depth"] += 1
+
+	pings = active_pings
+
+func decay_sound():
+	var current_time = Time.get_ticks_msec() / 1000.0
+	var tiles_to_remove = []
+
+	for tile_pos in visible_sound_tiles:
+		var tile_data = visible_sound_tiles[tile_pos]
+		var age = current_time - tile_data["created_time"]
+
+		if age >= decay_duration:
+			tiles_to_remove.append(tile_pos)
+		else:
+			var fade = 1.0 - (age / decay_duration)
+			tile_data["strength"] *= fade
+
+	for tile_pos in tiles_to_remove:
+		visible_sound_tiles.erase(tile_pos)
+
+func get_neighbors(pos: Vector2i) -> Array[Vector2i]:
+	var neighbors: Array[Vector2i] = []
+	var directions = [
+		Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT,
+		Vector2i.UP + Vector2i.LEFT, Vector2i.UP + Vector2i.RIGHT,
+		Vector2i.DOWN + Vector2i.LEFT, Vector2i.DOWN + Vector2i.RIGHT
+	]
+
+	for dir in directions:
+		var neighbor = pos + dir
+		if neighbor in tile_dict:
+			neighbors.append(neighbor)
+
+	return neighbors
 
 func _draw():
 	# Draw darkness (black background)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(tilemap_width, tilemap_height) * tile_size), Color.BLACK)
 
-	# Draw visible tiles
-	var visible = calculate_visible_tiles()
-	for tile_pos in visible:
+	# Draw visible tiles with strength-based coloring
+	for tile_pos in visible_sound_tiles:
+		var tile_data = visible_sound_tiles[tile_pos]
+		var strength = tile_data["strength"]
 		var tile_world_pos = tile_to_world(tile_pos)
-		draw_rect(Rect2(tile_world_pos, Vector2(tile_size, tile_size)), Color.GRAY)
+		var color = Color.GRAY
+		color.a = strength  # Alpha based on sound strength
+		draw_rect(Rect2(tile_world_pos, Vector2(tile_size, tile_size)), color)
 
-	# Draw ripples
-	for ripple in ripples:
-		var elapsed = (Time.get_ticks_msec() / 1000.0) - ripple.start_time
-		ripple.current_radius = min(ripple.max_radius, elapsed * ripple.expansion_speed)
-
-		var ripple_world_pos = tile_to_world(ripple.origin)
-		var ripple_radius = ripple.current_radius * tile_size
-		var ripple_color = ripple.color
-		ripple_color.a = ripple.get_alpha() * 0.6
-
-		draw_circle(ripple_world_pos + Vector2(tile_size / 2, tile_size / 2), ripple_radius, ripple_color)
-	
 	# Draw player (yellow circle)
 	if has_node("Player"):
 		var player = get_node("Player")
