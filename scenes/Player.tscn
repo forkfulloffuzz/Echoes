@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://c2m1xo6jfyv4xqg2"]
+
+[ext_resource type="Script" path="res://scenes/Player.gd" id="1_c6jvd"]
+
+[node name="Player" type="Node2D"]
+position = Vector2(400, 400)
+script = ExtResource("1_c6jvd")
+movement_speed = 100.0
+stealth_crawl_speed = 30.0

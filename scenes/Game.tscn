@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://dasjubnrp9jdfn5l"]
+
+[ext_resource type="Script" path="res://scenes/Game.gd" id="1_5xo7t"]
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_5xo7t")
+tilemap_width = 50
+tilemap_height = 50
+tile_size = 32
