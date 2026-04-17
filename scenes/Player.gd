@@ -6,15 +6,6 @@ extends CharacterBody2D
 @export var show_constant_light: bool = false
 
 var direction: Vector2 = Vector2.ZERO
-var light_node: PointLight2D
-var light_tween: Tween
-
-func _ready():
-	light_node = get_node("Light2D")
-	if light_node == null:
-		push_error("Light2D not found as child of Player")
-	else:
-		light_node.visible = show_constant_light
 
 func _process(delta):
 	handle_input()
@@ -42,24 +33,20 @@ func handle_input():
 	# Toggle constant light with L
 	if Input.is_action_just_pressed("ui_focus_next"):
 		show_constant_light = !show_constant_light
-		if light_node:
-			light_node.visible = show_constant_light
 
 func create_ping_light():
-	if not light_node:
+	var ping_light_scene = load("res://scenes/PingLight.tscn")
+	if ping_light_scene == null:
+		push_error("PingLight scene not found")
 		return
 
-	# Kill any existing tween
-	if light_tween:
-		light_tween.kill()
+	var ping_light = ping_light_scene.instantiate()
+	ping_light.initial_energy = light_energy
+	ping_light.fade_duration = light_fade_duration
+	ping_light.global_position = global_position
+	ping_light.position = position
 
-	light_node.energy = light_energy
-	light_node.visible = true
-
-	light_tween = light_node.create_tween()
-	light_tween.set_trans(Tween.TRANS_CUBIC)
-	light_tween.set_ease(Tween.EASE_OUT)
-	light_tween.tween_property(light_node, "energy", 0.0, light_fade_duration)
+	get_parent().add_child(ping_light)
 
 func update_position(delta):
 	velocity = direction * movement_speed

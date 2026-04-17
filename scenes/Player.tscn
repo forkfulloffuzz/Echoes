@@ -5,18 +5,6 @@
 [sub_resource type="CircleShape2D" id="player_circle"]
 radius = 8.0
 
-[sub_resource type="Gradient" id="Gradient_p0vlq"]
-interpolation_mode = 2
-colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_v6fml"]
-gradient = SubResource("Gradient_p0vlq")
-width = 512
-height = 512
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(0.9, 0.9)
-
 [node name="Player" type="CharacterBody2D" unique_id=1542386121]
 script = ExtResource("1_player_script")
 
@@ -29,10 +17,3 @@ color = Color(1, 1, 0, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1261472840]
 shape = SubResource("player_circle")
-
-[node name="Light2D" type="PointLight2D" parent="." unique_id=1099145994]
-position = Vector2(0, 3.8146973e-06)
-scale = Vector2(3.3125, 3.3125)
-energy = 2.0
-shadow_enabled = true
-texture = SubResource("GradientTexture2D_v6fml")

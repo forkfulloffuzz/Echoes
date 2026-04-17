@@ -16,7 +16,7 @@ noise = SubResource("FastNoiseLite_78awf")
 color_ramp = SubResource("Gradient_cpr0p")
 
 [node name="Game" type="Node2D" unique_id=1599706875]
-position = Vector2(32, 32)
+position = Vector2(32, 33)
 script = ExtResource("1_5xo7t")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=122340695]
@@ -54,4 +54,4 @@ position = Vector2(288, 480)
 position = Vector2(544, 480)
 
 [node name="Player" parent="." unique_id=1073072586 instance=ExtResource("4_player")]
-position = Vector2(311, 208)
+position = Vector2(-21, 168)
