@@ -12,11 +12,12 @@ polygon = PackedVector2Array(-64, -64, 64, -64, 64, 64, -64, 64)
 shape = SubResource("collision_shape")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=923085522]
+visible = false
 offset_left = -64.0
 offset_top = -64.0
 offset_right = 64.0
 offset_bottom = 64.0
-color = Color(0.333333, 0.333333, 0.333333, 1)
+color = Color(0, 0, 0, 1)
 
 [node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=444086372]
 occluder = SubResource("OccluderPolygon2D_xmfkn")

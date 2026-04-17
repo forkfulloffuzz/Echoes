@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cpk1r3m8oq0ym" path="res://scenes/Player.tscn" id="4_player"]
 
 [sub_resource type="Gradient" id="Gradient_cpr0p"]
-colors = PackedColorArray(2.4185701e-06, 0.06889558, 0.2597699, 1, 0.10918892, 0.25939044, 0.5461709, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.038397167, 0.038397167, 0.03839716, 1)
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_78awf"]
 
@@ -20,6 +20,13 @@ position = Vector2(32, 33)
 script = ExtResource("1_5xo7t")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=122340695]
+offset_left = -215.0
+offset_top = -233.0
+offset_right = 879.0
+offset_bottom = 791.0
+texture = SubResource("NoiseTexture2D_s0nni")
+
+[node name="TextureRect2" type="TextureRect" parent="." unique_id=1821747514]
 offset_left = -215.0
 offset_top = -233.0
 offset_right = 879.0
