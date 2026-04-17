@@ -1,17 +1,19 @@
 extends CharacterBody2D
 
 @export var movement_speed: float = 200.0
+@export var light_energy: float = 10.0
+@export var light_fade_duration: float = 1.5
+@export var show_constant_light: bool = false
 
 var direction: Vector2 = Vector2.ZERO
+var light_node: PointLight2D
 
 func _ready():
-	# Create collision shape if not already present
-	if get_child_count() == 0:
-		var collision_shape = CollisionShape2D.new()
-		var circle_shape = CircleShape2D.new()
-		circle_shape.radius = 8.0
-		collision_shape.shape = circle_shape
-		add_child(collision_shape)
+	light_node = get_node("Light2D")
+	if light_node == null:
+		push_error("Light2D not found as child of Player")
+	else:
+		light_node.visible = show_constant_light
 
 func _process(delta):
 	handle_input()
@@ -31,6 +33,31 @@ func handle_input():
 
 	if direction.length() > 0:
 		direction = direction.normalized()
+
+	# Ping with space
+	if Input.is_action_just_pressed("ui_select"):
+		create_ping_light()
+
+	# Toggle constant light with L
+	if Input.is_action_just_pressed("ui_focus_next"):
+		show_constant_light = !show_constant_light
+		if light_node:
+			light_node.visible = show_constant_light
+
+func create_ping_light():
+	var light = PointLight2D.new()
+	light.energy = light_energy
+	light.color = Color.WHITE
+	light.shadow_enabled = true
+	light.global_position = global_position
+
+	get_parent().add_child(light)
+
+	var tween = light.create_tween()
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_OUT)
+	tween.tween_property(light, "energy", 0.0, light_fade_duration)
+	tween.tween_callback(light.queue_free)
 
 func update_position(delta):
 	velocity = direction * movement_speed

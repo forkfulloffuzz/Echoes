@@ -1,9 +1,57 @@
-[gd_scene load_steps=2 format=3 uid="uid://dasjubnrp9jdfn5l"]
+[gd_scene format=3 uid="uid://dvbkum13xx5el"]
 
-[ext_resource type="Script" path="res://scenes/Game.gd" id="1_5xo7t"]
+[ext_resource type="Script" uid="uid://cgjj0u5ufvlg0" path="res://scenes/Game.gd" id="1_5xo7t"]
+[ext_resource type="PackedScene" uid="uid://b3kqx0uj4jf2x" path="res://scenes/Room.tscn" id="3_room"]
+[ext_resource type="PackedScene" uid="uid://cpk1r3m8oq0ym" path="res://scenes/Player.tscn" id="4_player"]
 
-[node name="Game" type="Node2D"]
+[sub_resource type="Gradient" id="Gradient_cpr0p"]
+colors = PackedColorArray(2.4185701e-06, 0.06889558, 0.2597699, 1, 0.10918892, 0.25939044, 0.5461709, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_78awf"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_s0nni"]
+width = 1024
+height = 1024
+noise = SubResource("FastNoiseLite_78awf")
+color_ramp = SubResource("Gradient_cpr0p")
+
+[node name="Game" type="Node2D" unique_id=1599706875]
+position = Vector2(32, 32)
 script = ExtResource("1_5xo7t")
-tilemap_width = 50
-tilemap_height = 50
-tile_size = 32
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=122340695]
+offset_left = -216.0
+offset_top = -233.0
+offset_right = 878.0
+offset_bottom = 791.0
+texture = SubResource("NoiseTexture2D_s0nni")
+
+[node name="Room1" parent="." unique_id=1928801341 instance=ExtResource("3_room")]
+position = Vector2(32, 32)
+
+[node name="Room2" parent="." unique_id=1982965024 instance=ExtResource("3_room")]
+position = Vector2(288, 32)
+
+[node name="Room3" parent="." unique_id=3519548 instance=ExtResource("3_room")]
+position = Vector2(544, 32)
+
+[node name="Room4" parent="." unique_id=263754589 instance=ExtResource("3_room")]
+position = Vector2(32, 288)
+
+[node name="Room5" parent="." unique_id=135888853 instance=ExtResource("3_room")]
+position = Vector2(288, 288)
+
+[node name="Room6" parent="." unique_id=384059757 instance=ExtResource("3_room")]
+position = Vector2(544, 288)
+
+[node name="Room7" parent="." unique_id=1200645365 instance=ExtResource("3_room")]
+position = Vector2(32, 480)
+
+[node name="Room8" parent="." unique_id=873980530 instance=ExtResource("3_room")]
+position = Vector2(288, 480)
+
+[node name="Room9" parent="." unique_id=1784478036 instance=ExtResource("3_room")]
+position = Vector2(544, 480)
+
+[node name="Player" parent="." unique_id=1073072586 instance=ExtResource("4_player")]
+position = Vector2(311, 208)

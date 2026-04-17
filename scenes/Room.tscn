@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://b3kqx0uj4jf2x"]
+
+[sub_resource type="RectangleShape2D" id="collision_shape"]
+size = Vector2(128, 128)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_xmfkn"]
+polygon = PackedVector2Array(-64, -64, 64, -64, 64, 64, -64, 64)
+
+[node name="Room" type="StaticBody2D" unique_id=531456276]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=933183316]
+shape = SubResource("collision_shape")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=923085522]
+offset_left = -64.0
+offset_top = -64.0
+offset_right = 64.0
+offset_bottom = 64.0
+color = Color(0.333333, 0.333333, 0.333333, 1)
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=444086372]
+occluder = SubResource("OccluderPolygon2D_xmfkn")

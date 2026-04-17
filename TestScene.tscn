@@ -5,3 +5,4 @@
 [node name="TestScene" type="Node" unique_id=1792973307]
 
 [node name="Game" parent="." unique_id=181770881 instance=ExtResource("1_i5xsb")]
+position = Vector2(146, 45)
