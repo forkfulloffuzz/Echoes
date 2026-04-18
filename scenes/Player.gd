@@ -3,7 +3,6 @@ extends CharacterBody2D
 @export var movement_speed: float = 200.0
 @export var light_energy: float = 10.0
 @export var light_fade_duration: float = 1.5
-@export var show_constant_light: bool = false
 
 var direction: Vector2 = Vector2.ZERO
 
@@ -30,9 +29,6 @@ func handle_input():
 	if Input.is_action_just_pressed("ui_select"):
 		create_ping_light()
 
-	# Toggle constant light with L
-	if Input.is_action_just_pressed("ui_focus_next"):
-		show_constant_light = !show_constant_light
 
 func create_ping_light():
 	var ping_light_scene = load("res://scenes/PingLight.tscn")
@@ -43,10 +39,28 @@ func create_ping_light():
 	var ping_light = ping_light_scene.instantiate()
 	ping_light.initial_energy = light_energy
 	ping_light.fade_duration = light_fade_duration
+
+	print("=== PING LIGHT DEBUG ===")
+	print("Player position: ", position)
+	print("Player global_position: ", global_position)
+	print("Player parent: ", get_parent().name)
+	print("Player parent position: ", get_parent().position)
+	print("Player parent global_position: ", get_parent().global_position)
+	print("Player scale: ", scale)
+	print("Player parent scale: ", get_parent().scale)
+
 	ping_light.global_position = global_position
-	ping_light.position = position
+
+	print("PingLight position before add_child: ", ping_light.position)
+	print("PingLight global_position before add_child: ", ping_light.global_position)
 
 	get_parent().add_child(ping_light)
+
+	print("PingLight position after add_child: ", ping_light.position)
+	print("PingLight global_position after add_child: ", ping_light.global_position)
+	print("======================")
+
+	print("PingLight offset from player: ", ping_light.global_position - global_position)
 
 func update_position(delta):
 	velocity = direction * movement_speed

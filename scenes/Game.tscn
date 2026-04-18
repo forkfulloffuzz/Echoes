@@ -5,9 +5,10 @@
 [ext_resource type="PackedScene" uid="uid://cpk1r3m8oq0ym" path="res://scenes/Player.tscn" id="4_player"]
 
 [sub_resource type="Gradient" id="Gradient_cpr0p"]
-colors = PackedColorArray(0, 0, 0, 1, 0.038397167, 0.038397167, 0.03839716, 1)
+colors = PackedColorArray(0.4898336, 0.6540255, 1, 1, 0.007843138, 0.007843138, 0.39215687, 1)
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_78awf"]
+noise_type = 5
 
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_s0nni"]
 width = 1024
@@ -20,17 +21,10 @@ position = Vector2(32, 33)
 script = ExtResource("1_5xo7t")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=122340695]
-offset_left = -215.0
-offset_top = -233.0
-offset_right = 879.0
-offset_bottom = 791.0
-texture = SubResource("NoiseTexture2D_s0nni")
-
-[node name="TextureRect2" type="TextureRect" parent="." unique_id=1821747514]
-offset_left = -215.0
-offset_top = -233.0
-offset_right = 879.0
-offset_bottom = 791.0
+offset_left = -212.0
+offset_top = -232.0
+offset_right = 882.0
+offset_bottom = 792.0
 texture = SubResource("NoiseTexture2D_s0nni")
 
 [node name="Room1" parent="." unique_id=1928801341 instance=ExtResource("3_room")]
@@ -46,7 +40,7 @@ position = Vector2(544, 32)
 position = Vector2(32, 288)
 
 [node name="Room5" parent="." unique_id=135888853 instance=ExtResource("3_room")]
-position = Vector2(288, 288)
+position = Vector2(289, 288)
 
 [node name="Room6" parent="." unique_id=384059757 instance=ExtResource("3_room")]
 position = Vector2(544, 288)
@@ -61,4 +55,7 @@ position = Vector2(288, 480)
 position = Vector2(544, 480)
 
 [node name="Player" parent="." unique_id=1073072586 instance=ExtResource("4_player")]
-position = Vector2(-21, 168)
+position = Vector2(234, 192)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=666181561]
+color = Color(0, 0, 0, 1)

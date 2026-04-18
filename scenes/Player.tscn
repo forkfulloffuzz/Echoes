@@ -2,13 +2,20 @@
 
 [ext_resource type="Script" uid="uid://cc62evcm6sagf" path="res://scenes/Player.gd" id="1_player_script"]
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_p0vlq"]
+light_mode = 1
+
 [sub_resource type="CircleShape2D" id="player_circle"]
 radius = 8.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1542386121]
+top_level = true
+slide_on_ceiling = false
+floor_stop_on_slope = false
 script = ExtResource("1_player_script")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=287854156]
+material = SubResource("CanvasItemMaterial_p0vlq")
 offset_left = -8.0
 offset_top = -8.0
 offset_right = 8.0
